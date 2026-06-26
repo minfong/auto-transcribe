@@ -113,6 +113,29 @@ Trade-offs vs the default backend:
 Switch back anytime: set `BACKEND="whispercpp"` in `config.env`. If you know the number of
 speakers, set `MIN_SPEAKERS` / `MAX_SPEAKERS` in `config.env` for better results.
 
+### Hardware requirements (read before enabling diarization)
+
+The **default whisper.cpp backend is light** — the turbo model runs in ~2 GB RAM and works
+fine on any 8 GB Apple Silicon Mac.
+
+The **WhisperX backend is heavy**. It runs on CPU on Apple Silicon (no Metal), loads a full
+Whisper model **plus** the pyannote diarization models at once, and the install adds ~5–7 GB
+of disk (PyTorch + models downloaded on first run).
+
+| Your Mac | Recommended `WHISPERX_MODEL` | Notes |
+|----------|------------------------------|-------|
+| **8 GB RAM** | `medium` (or `small`) | `large-v3` will swap hard and may run out of memory on long files. Use `WHISPERX_COMPUTE="int8"`, keep clips short, and free up disk first (the venv + models need ~5–7 GB). |
+| **16 GB RAM** | `large-v3` | Comfortable. |
+| **24 GB+ RAM** | `large-v3` | Ideal; good for long meetings. |
+
+So: keep diarization for the machine that can afford it. If you have a beefier Mac (e.g. a
+Mac mini / Studio), run the WhisperX backend there and keep the lightweight whisper.cpp
+backend on a laptop. Set the model in `config.env`:
+
+```bash
+WHISPERX_MODEL="medium"     # on an 8 GB machine
+```
+
 ---
 
 ## Check on it

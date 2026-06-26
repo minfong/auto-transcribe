@@ -110,6 +110,28 @@ bin/transcribe.sh /path/to/file.mp3 zh
 隨時切回：在 `config.env` 設 `BACKEND="whispercpp"`。若知道講者人數，在 `config.env`
 設 `MIN_SPEAKERS` / `MAX_SPEAKERS` 可得到更好結果。
 
+### 硬體需求（啟用分離前先讀）
+
+**預設 whisper.cpp 後端很輕** —— turbo 模型約 2 GB RAM 就能跑，任何 8 GB 的 Apple
+Silicon Mac 都沒問題。
+
+**WhisperX 後端很重**。它在 Apple Silicon 上是用 CPU 跑（不吃 Metal），會同時載入一整個
+Whisper 模型**外加** pyannote 分離模型，安裝還要多 ~5–7 GB 磁碟（PyTorch + 首次執行下載
+的模型）。
+
+| 你的 Mac | 建議的 `WHISPERX_MODEL` | 說明 |
+|----------|------------------------|------|
+| **8 GB RAM** | `medium`（或 `small`） | `large-v3` 會狂吃 swap、長檔可能記憶體不足。請用 `WHISPERX_COMPUTE="int8"`、只處理短檔、並先清出磁碟（venv + 模型需 ~5–7 GB）。 |
+| **16 GB RAM** | `large-v3` | 順暢。 |
+| **24 GB 以上** | `large-v3` | 最理想，適合長會議。 |
+
+所以：把分離留給扛得動的機器。若你有更強的 Mac（例如 Mac mini / Studio），就在那台跑
+WhisperX 後端，筆電上保留輕量的 whisper.cpp 後端。在 `config.env` 設模型：
+
+```bash
+WHISPERX_MODEL="medium"     # 8 GB 機器
+```
+
 ---
 
 ## 查看狀態
