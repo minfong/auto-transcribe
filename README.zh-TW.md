@@ -76,6 +76,42 @@ bin/transcribe.sh /path/to/file.mp3 zh
 
 ---
 
+## 講者分離（選用）
+
+預設後端（whisper.cpp）快又全本地，但**不會標出是誰在說話**。多人會議／訪談可以切到
+**WhisperX** 後端，透過 faster-whisper + pyannote 加上**講者標籤**（`[SPEAKER_00]`、
+`[SPEAKER_01]`…）與**字級時間碼**。
+
+這是 opt-in —— 在你執行下面這行之前，預設管線完全不動：
+
+```bash
+./setup-whisperx.sh
+```
+
+它會另建一個獨立的 Python venv、裝 WhisperX、並把 `config.env` 的 `BACKEND` 切成
+`whisperx`。**一次性的手動前置**（pyannote 模型是 gated、無法自動接受授權）：
+
+1. 申請一個免費的 HuggingFace token：https://huggingface.co/settings/tokens
+2. 到下面兩個模型頁各按一次 **Agree**：
+   - https://huggingface.co/pyannote/speaker-diarization-3.1
+   - https://huggingface.co/pyannote/segmentation-3.0
+3. 執行 `./setup-whisperx.sh`，提示時貼上 token（輸入隱藏，只存進已 gitignore 的
+   `config.env`）。
+
+與預設後端的取捨：
+
+| | whisper.cpp（預設） | whisperx（選用） |
+|---|---|---|
+| 講者標籤 | ❌ | ✅ |
+| 字級時間碼 | ❌（segment 級） | ✅ |
+| Apple Silicon 速度 | 快（Metal） | 較慢（CPU/int8） |
+| 依賴 | 只要 ffmpeg + whisper.cpp | + Python、PyTorch、pyannote、HF token |
+
+隨時切回：在 `config.env` 設 `BACKEND="whispercpp"`。若知道講者人數，在 `config.env`
+設 `MIN_SPEAKERS` / `MAX_SPEAKERS` 可得到更好結果。
+
+---
+
 ## 查看狀態
 
 ```bash

@@ -77,6 +77,44 @@ Supported inputs: mp3, mp4, m4a, wav, aac, flac, mov, mkv, webm, ogg, opus, m4v,
 
 ---
 
+## Speaker diarization (optional)
+
+The default backend (whisper.cpp) is fast and fully local but does **not** label who is
+speaking. For multi-speaker meetings/interviews you can switch to the **WhisperX** backend,
+which adds **speaker labels** (`[SPEAKER_00]`, `[SPEAKER_01]`, …) and **word-level
+timestamps** via faster-whisper + pyannote.
+
+It's opt-in — the default pipeline is untouched until you run:
+
+```bash
+./setup-whisperx.sh
+```
+
+This creates a separate Python venv, installs WhisperX, and flips `BACKEND` to `whisperx`
+in `config.env`. **One-time manual prerequisites** (the pyannote models are gated and can't
+be auto-accepted):
+
+1. Create a free HuggingFace token: https://huggingface.co/settings/tokens
+2. Click **Agree** on both model pages:
+   - https://huggingface.co/pyannote/speaker-diarization-3.1
+   - https://huggingface.co/pyannote/segmentation-3.0
+3. Run `./setup-whisperx.sh` and paste the token when prompted (input is hidden, stored
+   only in the gitignored `config.env`).
+
+Trade-offs vs the default backend:
+
+| | whisper.cpp (default) | whisperx (opt-in) |
+|---|---|---|
+| Speaker labels | ❌ | ✅ |
+| Word-level timestamps | ❌ (segment-level) | ✅ |
+| Speed on Apple Silicon | fast (Metal) | slower (CPU/int8) |
+| Dependencies | ffmpeg + whisper.cpp only | + Python, PyTorch, pyannote, HF token |
+
+Switch back anytime: set `BACKEND="whispercpp"` in `config.env`. If you know the number of
+speakers, set `MIN_SPEAKERS` / `MAX_SPEAKERS` in `config.env` for better results.
+
+---
+
 ## Check on it
 
 ```bash
