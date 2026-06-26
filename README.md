@@ -1,3 +1,5 @@
+**English** | [繁體中文](README.zh-TW.md)
+
 # auto-transcribe
 
 Drop an audio or video file into a folder → get a transcript back automatically.
