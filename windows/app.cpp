@@ -41,7 +41,20 @@ bool launch(P exe,wstring args,P log){
  CloseHandle(out);CloseHandle(si.hStdInput);
  if(!ok)return false;
  CloseHandle(pi.hThread);
- WaitForSingleObject(pi.hProcess,INFINITE);
+ if(exe.filename()==L"decode.exe"){
+  // Bound an unresponsive codec, but allow long recordings while PCM grows.
+  uintmax_t prev=0;
+  while(WaitForSingleObject(pi.hProcess,30000)==WAIT_TIMEOUT){
+   error_code ec;
+   auto size=fs::file_size(log.parent_path()/L"input.wav",ec);
+   if(ec||size<=prev){
+    TerminateProcess(pi.hProcess,7);
+    WaitForSingleObject(pi.hProcess,5000);
+    CloseHandle(pi.hProcess);return false;
+   }
+   prev=size;
+  }
+ }else WaitForSingleObject(pi.hProcess,INFINITE);
  DWORD code=1;GetExitCodeProcess(pi.hProcess,&code);CloseHandle(pi.hProcess);
  return code==0;
 }
@@ -121,12 +134,12 @@ bool perform(P f,int lang){
  catch(...){notice=L"無法讀寫。請確認資料夾可寫、路徑不過長且磁碟空間充足。";}
  return false;
 }
-void start(P f){
+void start(P f,bool demo=false){
  if(busy)return;
  busy=true;
  for(int i:{1,2,4,5})EnableWindow(GetDlgItem(win,i),FALSE);
  SetWindowTextW(statusBox,(L"正在本機辨識，請稍候…  "+f.filename().wstring()).c_str());
- int lang=SendMessageW(langBox,CB_GETCURSEL,0,0);
+ int lang=demo?2:SendMessageW(langBox,CB_GETCURSEL,0,0);
  thread([f,lang]{bool ok=perform(f,lang);PostMessageW(win,WM_APP+1,ok,0);}).detach();
 }
 void scan(){
@@ -150,7 +163,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_COMMAND:switch(LOWORD(w)){
  case 1:{wchar_t file[4096]={};OPENFILENAMEW d{};d.lStructSize=sizeof(d);d.hwndOwner=h;d.lpstrFile=file;d.nMaxFile=4096;d.lpstrFilter=L"影音檔案\0*.mp3;*.wav;*.flac;*.ogg;*.mp4;*.m4a\0\0";d.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetOpenFileNameW(&d))start(file);break;}
- case 2:start(root/L"sample.mp3");break;
+ case 2:start(root/L"sample.mp3",true);break;
  case 3:openFolder(root/L"inbox");break;
  case 6:openFolder(root/L"output");break;
  }return 0;
@@ -185,7 +198,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,LPWSTR,int){
  for(auto v:{L"中文",L"自動偵測",L"英文"})SendMessageW(langBox,CB_ADDSTRING,0,(LPARAM)v);
  SendMessageW(langBox,CB_SETCURSEL,0,0);
  ui(1,L"BUTTON",L"選檔並開始",184,103,196,52,BS_DEFPUSHBUTTON);
- ui(2,L"BUTTON",L"試跑範例",393,103,175,52);
+ ui(2,L"BUTTON",L"試跑英文範例",393,103,175,52);
  watchBox=ui(5,L"BUTTON",L"開啟期間自動處理 inbox 內的影音檔",28,182,540,32,BS_AUTOCHECKBOX);
  ui(3,L"BUTTON",L"開啟 inbox",28,234,258,44);
  ui(6,L"BUTTON",L"查看所有結果",300,234,268,44);

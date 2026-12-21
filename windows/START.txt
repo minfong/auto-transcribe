@@ -1,7 +1,7 @@
-Auto Transcribe  /  Windows x64 課堂測試版
+﻿Auto Transcribe  /  Windows x64 課堂測試版
 1　請在機關允許的本機資料夾，對 ZIP 按右鍵選「解壓縮全部」。建議使用短路徑，避開雲端同步目錄及網路磁碟。
-2　開啟 AutoTranscribe.exe，按「試跑範例」。已內附 Whisper base 多語模型，不需安裝 Python、Buzz 或輸入金鑰。
-3　等輸出資料夾開啟，讀 transcript.txt。回到程式按「選檔並開始」，選學員包的完整 meeting.mp3。中文會議選中文。
+2　開啟 AutoTranscribe.exe，按「試跑英文範例」（僅此按鈕固定使用英文，來源為 whisper.cpp 的 samples/jfk.mp3）。已內附 Whisper base 多語模型，不需安裝 Python、Buzz 或輸入金鑰。
+3　等輸出資料夾開啟，讀 transcript.txt。回到程式按「選檔並開始」，選自己的音檔。參加課程者可選另發的 meeting.mp3。中文會議選中文。
 4　結果在 output 裡，重複轉錄會另開編號資料夾。上課請把 transcript.txt 複製成 local.txt，貼回 00.html 的本機原稿欄。
 5　選用批次功能時，勾選自動處理，將已複製完成的檔案放進 inbox。會處理現有檔，約每 4 秒掃一次，連續兩次大小與時間相同才開始。一次一個，未鎖定的慢速複製仍可能被提前讀取。原檔保留，重啟後再勾選會重跑。請勿同時開多個視窗。
 
@@ -9,9 +9,9 @@ Auto Transcribe  /  Windows x64 課堂測試版
 transcript.txt 是原稿。review-zh-TW.txt 為 Windows 字形轉換副本，視系統支援提供。它不能修正聽錯的內容。
 check-times.txt 列出字幕之間至少三秒的空檔，請回聽確認。這不代表其他段落一定正確。
 transcript.srt、transcript.vtt 為字幕，transcript.json 提供程式讀取。run.log 可能含逐字全文，請一併妥善保管。
-範例測試曾把「核定」辨識為「合定」。請確認人名、金額、日期與遺漏的發言，不要直接拿去核稿。
+中文測試曾把「核定」辨識為「合定」。請確認人名、金額、日期與遺漏的發言，不要直接拿去核稿。
 
 限制與故障排除
-適用 Windows 10/11 x64，CPU 模式，無說話者分離。建議先試 MP3 或 WAV。也接受 FLAC 和 OGG Vorbis。M4A、MP4 需 Windows Media Foundation 支援對應編碼，建議預先另備 MP3。
+適用 Windows 10/11 x64，CPU 模式，無說話者分離。建議先試 MP3 或 WAV。也接受 FLAC 和 OGG Vorbis。M4A、MP4 是選用測試功能，解碼約 30 秒無進展會中止。需 Windows Media Foundation 支援對應編碼，建議預先另備 MP3。
 每檔上限 1 GB。長錄音建議先分段，預留足夠的本機暫存空間。程式運作時不要關機。非正常中止時 work 可能留有音訊副本，請由資訊人員依規範處理。
 若被安全政策攔下，請交資訊人員審核。請勿關閉防毒或安全防護。課堂可改用已核准的 Buzz。僅處理你有權處理的素材。
